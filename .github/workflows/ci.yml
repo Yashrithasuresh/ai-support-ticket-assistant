@@ -1,0 +1,37 @@
+name: Quality checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: desk
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: desk_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.15"
+      - run: uv sync --frozen --python 3.12
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+        env:
+          TEST_POSTGRES_URL: postgresql+psycopg://desk:test-only@localhost:5432/desk_test
+      - name: Verify production migrations
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+        env:
+          APP_ENV: production
+          DATABASE_URL: postgresql+psycopg://desk:test-only@localhost:5432/desk_test

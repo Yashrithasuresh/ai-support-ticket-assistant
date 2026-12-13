@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: ai-support-ticket-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && streamlit run app.py --server.address 0.0.0.0 --server.port $PORT
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: AUTH_MODE
+        value: demo
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: openai/gpt-oss-20b
+      - key: LLM_DAILY_CALL_LIMIT
+        value: "800"
+      - key: WORKSPACE_REQUESTS_PER_MINUTE
+        value: "8"
+      - key: TEAM_ACCESS_KEY
+        sync: false
