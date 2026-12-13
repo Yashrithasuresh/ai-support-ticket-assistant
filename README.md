@@ -4,7 +4,9 @@
 
 A support ticket workspace built with Python and Streamlit. Create, retrieve, update, and track real database tickets through a conversational assistant or a conventional ticket queue.
 
-The interface uses a navy sidebar, a light workspace, and restrained teal accents. Overview metrics and status charts reflect saved database records.
+[**Open the live application →**](https://ai-support-ticket-assistant-1xf1.onrender.com/)
+
+The public demo gives each browser session its own workspace. The first visit may take a moment while the free hosting service starts.
 
 **Deployment:** Render hosts the Streamlit interface and Python services. Supabase provides PostgreSQL. Groq supplies the language model.
 
