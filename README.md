@@ -1,5 +1,7 @@
 # AI Support Ticket Assistant
 
+[![Quality checks](https://github.com/Yashrithasuresh/ai-support-ticket-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/Yashrithasuresh/ai-support-ticket-assistant/actions/workflows/ci.yml)
+
 A support ticket workspace built with Python and Streamlit. Create, retrieve, update, and track real database tickets through a conversational assistant or a conventional ticket queue.
 
 The interface uses a navy sidebar, a light workspace, and restrained teal accents. Overview metrics and status charts reflect saved database records.

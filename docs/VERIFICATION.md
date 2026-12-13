@@ -14,8 +14,10 @@ Verified locally on 13 December 2026 with Python 3.12 and the committed dependen
 | Git exclusions | Local secret paths, local database, toolchain, and assignment document excluded |
 | Live Groq workflow | Passed missing-information follow-up, create, retrieve, search, update, cross-workspace rejection, and local cancellation |
 | Live workflow usage | Six provider calls; 5,963 returned tokens using `openai/gpt-oss-20b` |
+| Live browser workflow | Actual Groq ticket creation and resolution passed; no browser JavaScript errors |
+| GitHub Actions | Passed lint, the test suite with PostgreSQL 16, and production migrations |
 
-The skipped test requires disposable PostgreSQL. GitHub Actions is configured to provision PostgreSQL and execute that test plus the production migration checks. This file records local observations; it does not assert a CI result before the workflow runs.
+The locally skipped test requires disposable PostgreSQL. [GitHub Actions run 1](https://github.com/Yashrithasuresh/ai-support-ticket-assistant/actions/runs/49072043530) provisioned PostgreSQL 16 and passed the full test suite plus production migration checks for application commit `a7119ae`.
 
 Provider unit tests use controlled HTTP responses. The separate live Groq workflow exercised the actual API against a temporary local SQLite database. It revealed an invented requester name; application-side validation was added and the workflow then passed. The private API key is stored only in the ignored local environment.
 
