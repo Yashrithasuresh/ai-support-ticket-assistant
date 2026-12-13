@@ -153,7 +153,24 @@ Add the verified live URL to the GitHub About website field and assessment submi
 
 - **Public demo:** `AUTH_MODE=demo`, with `TEAM_ACCESS_KEY` empty. Every Streamlit session receives an isolated workspace. New sessions cannot recover anonymous workspaces.
 - **Shared team:** set a long random `TEAM_ACCESS_KEY` in Render. Holders share equal access after entering it in the sidebar. Keep it stable; changing it changes the derived workspace identity.
-- **Account sign-in:** set `AUTH_MODE=oidc` and configure the provider through a private Streamlit secret file. See the README's account sign-in instructions. Stable personal workspaces derive from the verified issuer and subject.
+- **Account sign-in:** set `AUTH_MODE=oidc` and configure the provider through a private Streamlit secret file as described below. Stable personal workspaces derive from the verified issuer and subject.
+
+### Optional OIDC sign-in
+
+Register an OIDC client with Google, Microsoft, Auth0, or another supported provider. Create a private `.streamlit/secrets.toml` file:
+
+```toml
+[auth]
+redirect_uri = "https://YOUR-APP.onrender.com/oauth2callback"
+cookie_secret = "YOUR-LONG-RANDOM-COOKIE-SECRET"
+client_id = "YOUR-CLIENT-ID"
+client_secret = "YOUR-CLIENT-SECRET"
+server_metadata_url = "https://accounts.google.com/.well-known/openid-configuration"
+```
+
+On Render, upload it as a secret file named `secrets.toml` and set `STREAMLIT_SECRETS_FILES=/etc/secrets/secrets.toml`. Register the exact callback URL with the identity provider. For local development, use `http://localhost:8501/oauth2callback`.
+
+Keep the secret file out of Git. See [Streamlit authentication](https://docs.streamlit.io/develop/concepts/connections/authentication) for provider configuration. Organization membership and customer/agent roles require additional authorization rules beyond identity sign-in.
 
 ## Troubleshooting
 
