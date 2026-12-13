@@ -21,6 +21,8 @@ The locally skipped test requires disposable PostgreSQL. [GitHub Actions run 1](
 
 Provider unit tests use controlled HTTP responses. The separate live Groq workflow exercised the actual API against a temporary local SQLite database. It revealed an invented requester name; application-side validation was added and the workflow then passed. The private API key is stored only in the ignored local environment.
 
-A Supabase database connection has not been configured. Deployed PostgreSQL connectivity, OIDC callbacks, and Render availability still need verification in the target environment. The passing Groq workflow establishes the checked scenarios, not universal model accuracy.
+The deployed Supabase connection was subsequently verified with read-only queries: schema revision `0002`, two saved tickets, two activity records, and RLS enabled on all six application tables at audit time. The Render health endpoint returned HTTP `200` with `ok`. [The latest application workflow](https://github.com/Yashrithasuresh/ai-support-ticket-assistant/actions/runs/49074280458) also passed.
+
+OIDC callbacks and production load targets have not been verified; neither is required by the assessment. The passing Groq workflow establishes the checked scenarios, not universal model accuracy.
 
 Screenshots used for local visual inspection are intentionally excluded from source control. They contain only synthetic local test tickets.
