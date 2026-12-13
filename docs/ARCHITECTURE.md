@@ -16,6 +16,8 @@ The model interprets language; it cannot choose a workspace, run SQL, or access 
 
 This choice limits automatic multi-step reasoning: a request that needs several dependent operations should be split across turns. The provider boundary supports the OpenAI-compatible Chat Completions shape, not every provider's native API. Adding a provider requires contract tests and a live tool-call evaluation.
 
+Live validation showed that a model can invent a required requester name even when prompted to ask. Creation now checks proposed names against human-supplied conversation text before validation. An ungrounded name is removed and a follow-up is required; prompt instructions alone do not authorize a write.
+
 ## Identity and scope
 
 The assessment demo uses a random session workspace, which isolates visitor records without requiring the recruiter to create an account. Data is persisted, but anonymous session access is not recoverable after the session ends. Optional OIDC creates stable personal workspace IDs from the verified issuer and subject. The optional team key grants equal access to its shared workspace; it is not an RBAC system.

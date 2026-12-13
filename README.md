@@ -1,8 +1,12 @@
-# Support Desk
+# AI Support Ticket Assistant
 
 A support ticket workspace built with Python and Streamlit. Create, retrieve, update, and track real database tickets through a conversational assistant or a conventional ticket queue.
 
-The interface uses a navy sidebar, a light workspace, and restrained teal accents. Overview metrics and status charts reflect saved records; there are no fabricated tickets or activity metrics.
+The interface uses a navy sidebar, a light workspace, and restrained teal accents. Overview metrics and status charts reflect saved database records.
+
+**Deployment:** Render hosts the Streamlit interface and Python services. Supabase provides PostgreSQL. Groq supplies the language model.
+
+For complete database provisioning, connection-string examples, migration steps, and deployment configuration, see the [Supabase and Render deployment guide](docs/DEPLOYMENT.md).
 
 ## Features
 
@@ -61,7 +65,9 @@ For another OpenAI-compatible API, set `LLM_API_KEY`, `LLM_BASE_URL` (HTTPS), an
 3. In Render, create a **Blueprint** from this repository. The included `render.yaml` configures the Python service, build, migration, startup command, and health check.
 4. Enter `DATABASE_URL` and `GROQ_API_KEY` as private environment variables. `TEAM_ACCESS_KEY` is optional; leave it empty for isolated visitor demos. Use a strong random value if enabling the shared team workspace.
 5. Deploy. Render runs `alembic upgrade head` before starting Streamlit. Open the generated HTTPS URL and create a ticket, retrieve it in chat, update its status, and verify the activity timeline.
-6. Add your actual deployed URL to the repository's About website field and your assessment submission. This repository does not include a fabricated live link.
+6. Verify the deployed workflow, then add the live URL to the repository's About website field and your assessment submission.
+
+You do not need a Supabase anon key or service-role API key. This app connects to PostgreSQL using the private database connection string. Migration `0002` enables Row Level Security and revokes public Data API access to application tables; workspace access for the owner connection is enforced by the Python service.
 
 For a manual Render Web Service:
 
@@ -123,6 +129,7 @@ OIDC configuration and a live login callback require your provider credentials a
 - API call count, returned token count, and latency are recorded without logging chat contents or credentials. Failed requests count as calls, but may have no returned token usage.
 - Database-backed limits default to eight chat attempts per workspace per minute and 800 global attempts per UTC day. They are application limits, not a mirror of provider quotas. Multiple visitors still share the provider's token budget.
 - Validation failures never write tickets. Each write and its receipt commit together. Repeated request IDs return the committed result. Expected ticket versions prevent lost updates.
+- A proposed requester name must appear in the user's conversation. An invented name triggers a follow-up question before a ticket can be created.
 - Every database operation is scoped to the current workspace, including LLM tools. The model never receives a SQL execution tool or workspace selector.
 - Streamlit reruns do not call the model unless a message is submitted. Query results are not globally cached, preventing cross-user cache leakage and stale post-update views.
 
@@ -168,6 +175,18 @@ uv run pytest -q
 ```
 
 The suite covers ticket lifecycle, workspace isolation, idempotency, concurrent limits, conflicting updates, follow-ups, unsupported tools, provider failures, and actual Streamlit form interactions. LLM tests use controlled responses and do not establish live model quality.
+
+Explicit integration checks are available separately:
+
+```powershell
+# Read-only connectivity and migrated-schema check.
+uv run python -m scripts.check_integrations --database
+
+# Six real model requests against an isolated temporary local database.
+uv run python -m scripts.check_integrations --live-groq
+```
+
+The live Groq workflow has passed missing-information handling, ticket creation, retrieval, search, updates, and cross-workspace rejection. See [verification notes](docs/VERIFICATION.md) for the recorded results and remaining environment checks.
 
 Set `TEST_POSTGRES_URL` to a **disposable** PostgreSQL database to run the integration test; it creates and drops tables. GitHub Actions provisions PostgreSQL for this test and checks migrations. Never point this variable at your application database.
 

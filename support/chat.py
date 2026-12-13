@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from uuid import uuid4
 
 from pydantic import ValidationError
@@ -128,13 +129,22 @@ class ChatController:
                             raise ValueError
                     except (ValueError, TypeError):
                         raise DeskError("The assistant returned an invalid operation. Nothing was changed. Please rephrase.") from None
+                    if name == "create_ticket" and isinstance(arguments.get("requester"), str):
+                        # A model may invent a name despite the required-field prompt.
+                        # Only human-supplied text can establish the requester identity.
+                        supplied = " ".join(row["content"] for row in history if row["role"] == "user") + " " + text
+                        normalized_text = " ".join(supplied.casefold().split())
+                        requester = " ".join(arguments["requester"].casefold().split())
+                        if not requester or not re.search(r"(?<!\w)" + re.escape(requester) + r"(?!\w)", normalized_text):
+                            arguments.pop("requester")
                     try:
                         content = self.execute(name, arguments, request_id)
                         pending = {}
                     except ValidationError as error:
                         fields = sorted({" → ".join(str(part) for part in item["loc"])
                                          for item in error.errors()})
-                        content = "Please provide or correct: " + ", ".join(fields) + "."
+                        content = ("What name should I use for the requester?" if fields == ["requester"]
+                                   else "Please provide or correct: " + ", ".join(fields) + ".")
                         pending = {"tool": name, "arguments": arguments}
                 else:
                     content = response.content.strip()[:4000] or "How can I help with your support tickets?"

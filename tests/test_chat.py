@@ -33,9 +33,9 @@ def test_real_ticket_one_call_and_turn_deduplication(service):
     client = FakeLLM([operation("create_ticket", title="Sign-in error", description="I cannot sign into the dashboard.", requester="Alex")])
     controller = ChatController(service, client, CONFIG)
     conversation, request = uuid4().hex, uuid4().hex
-    answer = controller.respond(conversation, "Create a ticket", request)
+    answer = controller.respond(conversation, "My name is Alex. Create a ticket", request)
     assert "Created **TKT-" in answer and service.list()[1] == 1
-    assert controller.respond(conversation, "Create a ticket", request) == answer
+    assert controller.respond(conversation, "My name is Alex. Create a ticket", request) == answer
     assert len(client.calls) == 1 and service.usage(conversation)["calls"] == 1
 
 
@@ -49,6 +49,15 @@ def test_missing_fields_retained_for_followup(service):
     assert service.list()[1] == 0
     controller.respond(conversation, "My name is Alex, sign-in fails on the dashboard", uuid4().hex)
     assert service.list()[1] == 1 and controller.conversation(conversation) == {}
+
+
+def test_invented_requester_is_rejected_before_ticket_creation(service):
+    client = FakeLLM([operation("create_ticket", title="Billing portal error", description="The billing portal does not load.", requester="Invented Person")])
+    controller = ChatController(service, client, CONFIG)
+    conversation = uuid4().hex
+    answer = controller.respond(conversation, "The billing portal does not load. Create a ticket.", uuid4().hex)
+    assert "name" in answer and service.list()[1] == 0
+    assert "requester" not in controller.conversation(conversation)["arguments"]
 
 
 def test_unknown_and_out_of_scope_tools(service):
